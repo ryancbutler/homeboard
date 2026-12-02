@@ -1,0 +1,12 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: cloudflared
+          livenessProbe: null
+          readinessProbe:
+            exec:
+              command: ["cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

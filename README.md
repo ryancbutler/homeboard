@@ -258,4 +258,14 @@ standalone connector, `helm/homelab/cloudflared-secret-ref.json` changes its
 reference after checking the current Secret name. Retain `homeboard-secrets`
 for rollback.
 
+The standalone `cloudflared-deployment` uses an in-container readiness probe
+to check for an active Cloudflare edge connection on `127.0.0.1:2000`.
+Probe failures mark the pod unready and leave cloudflared running so it can
+reconnect. Apply the probe settings when recreating the connector:
+
+```bash
+kubectl -n homeboard patch deployment cloudflared-deployment --type strategic --patch-file helm/homelab/cloudflared-probes.yaml
+kubectl -n homeboard rollout status deployment/cloudflared-deployment
+```
+
 Homeboard uses the Vault-managed PostgreSQL login through `homeboard-db-rotating`. Stage `helm/homelab/postgres-rotation.yaml` and wait for VSO sync before using the homelab values. Vault rotates every 30 days and VSO rolls the web and worker Deployments. To roll back, set `secrets.databaseUrlSecret` to an empty string to use the original runtime Secret.
